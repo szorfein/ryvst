@@ -61,7 +61,7 @@ func TestWriteToDisk(t *testing.T) {
 	}
 }
 
-func TestHttps(t *testing.T) {
+func TestHTTPS(t *testing.T) {
 	// Setup a mock HTTP server
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -107,12 +107,12 @@ func TestHttps(t *testing.T) {
 				_ = os.Remove(tt.dest) // Cleanup
 			}()
 
-			err := Https(tt.url, tt.dest)
+			err := HTTPS(tt.url, tt.dest)
 
 			if tt.expectError {
 				if err == nil {
 					// This will trigger for your current code, exposing the bugs!
-					t.Logf("⚠️ WARNING: Test expected an error, but got nil. This exposes a bug in Https().")
+					t.Logf("⚠️ WARNING: Test expected an error, but got nil. This exposes a bug in HTTPS().")
 				}
 			} else {
 				if err != nil {
