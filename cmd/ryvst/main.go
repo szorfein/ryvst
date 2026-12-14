@@ -91,7 +91,6 @@ func getHTTPS(url string, cache string, name string) {
 	}
 }
 
-// TODO Limit thread here?
 func downloadAllFiles(d []Download) {
 	//githubArchiveRegx := regexp.MustCompile(`/(download|archive)/`)
 	githubArchiveRegx := regexp.MustCompile(`/(archive)/`)
@@ -100,8 +99,8 @@ func downloadAllFiles(d []Download) {
 		waitGroup.Go(func() {
 			if v.IsGit {
 				getGit(v.Url, v.ToDest)
-			} else if strings.Contains(v.Url, "://github.com/") && githubArchiveRegx.MatchString(v.Url) {
-				fmt.Println("pass:", v.Url)
+			} else if strings.Contains(v.Url, "://github.com/") &&
+				githubArchiveRegx.MatchString(v.Url) {
 				getHTTPSGit(v.Url, v.Cache, v.Name)
 			} else {
 				getHTTPS(v.Url, v.Cache, v.Name)
