@@ -48,7 +48,7 @@ func GetGitHubRefVersion(owner, repo, ref string) (string, error) {
 	// GitHub API endpoint for the latest commit on a branch or tag
 	apiURL := fmt.Sprintf("https://api.github.com/repos/%s/%s/commits/%s", owner, repo, ref)
 
-	fmt.Println(apiURL)
+	// fmt.Println(apiURL)
 
 	req, err := http.NewRequest("GET", apiURL, nil)
 	if err != nil {
@@ -109,7 +109,6 @@ func writeMeta(filename string, version string, state bool) error {
 
 // compareMetadata return true if version is different or state is false
 func compareMetadata(filename string, version string) (bool, error) {
-	fmt.Println("entering compareMetadata")
 	bytes, err := os.ReadFile(filename)
 	if err != nil {
 		return false, fmt.Errorf("unable to load config file")
@@ -142,9 +141,6 @@ func StuffForGithub(downloadURL string, cachedir string, todest string) error {
 		return fmt.Errorf("error fetching version: %v", err)
 	}
 
-	// Use the version to name your file or track it
-	// downloadFilename := fmt.Sprintf("%s-%s-%s.zip", repo, ref, version)
-
 	// record meta
 	metaDir := cachedir
 	metaFile := fmt.Sprintf("%s-%s-%s-%s", owner, repo, ref, "metadata.json")
@@ -160,7 +156,6 @@ func StuffForGithub(downloadURL string, cachedir string, todest string) error {
 		}
 
 		// Download the file here
-		fmt.Printf("Downloading %s...\n", repo)
 		err := HTTPS(downloadURL, todest)
 		if err != nil {
 			return fmt.Errorf("err downloaded github %v", err)
@@ -187,7 +182,6 @@ func StuffForGithub(downloadURL string, cachedir string, todest string) error {
 	}
 
 	// Download the file here
-	fmt.Printf(">>>> Downloading %s...\n", repo)
 	err = HTTPS(downloadURL, todest)
 	if err != nil {
 		return err
@@ -198,10 +192,5 @@ func StuffForGithub(downloadURL string, cachedir string, todest string) error {
 		return fmt.Errorf("err writing meta: %v", err)
 	}
 
-	fmt.Printf("Repository: %s/%s\n", owner, repo)
-	fmt.Printf("Ref: %s\n", ref)
-	fmt.Printf("Version (Commit SHA): %s\n", version)
-	//fmt.Printf("Suggested download filename: %s\n", downloadFilename)
-	fmt.Printf("Actual download URL: %s\n", downloadURL)
 	return nil
 }

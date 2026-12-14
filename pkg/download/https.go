@@ -16,7 +16,7 @@ func newHTTPClient() *http.Client {
 	transport := &http.Transport{
 		DialContext: (&net.Dialer{
 			Timeout:   5 * time.Second,
-			KeepAlive: 30 * time.Second,
+			KeepAlive: 30 * time.Second, // send keep-alive all the 30sec
 		}).DialContext,
 
 		IdleConnTimeout:       60 * time.Second,
