@@ -3,6 +3,7 @@ package download
 import (
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -11,14 +12,30 @@ import (
 	"ryvst/pkg/colour"
 )
 
-var DefaultHTTPClient = &http.Client{
-	Timeout: 600 * time.Second, // Some Network/Site are slow... Tor power?
+func newHTTPClient() *http.Client {
+	transport := &http.Transport{
+		DialContext: (&net.Dialer{
+			Timeout:   5 * time.Second,
+			KeepAlive: 30 * time.Second, // send keep-alive all the 30sec
+		}).DialContext,
+
+		IdleConnTimeout:       60 * time.Second,
+		TLSHandshakeTimeout:   5 * time.Second,
+		ResponseHeaderTimeout: 30 * time.Second,
+		ExpectContinueTimeout: 1 * time.Second,
+	}
+	return &http.Client{
+		Transport: transport,
+		Timeout:   0 * time.Second, // disable timeout
+	}
 }
+
+// DefaultHTTPClient some Network/Site are slow... Tor power?
+var DefaultHTTPClient = newHTTPClient()
 
 func WriteToDisk(resp *http.Response, dest string) error {
 	file, err := os.Create(dest)
 	if err != nil {
-		fmt.Println("First", dest)
 		return fmt.Errorf("failed to create file: %w", err)
 	}
 	defer func() { _ = file.Close() }()
@@ -32,12 +49,15 @@ func WriteToDisk(resp *http.Response, dest string) error {
 	return nil
 }
 
-func Https(url string, dest string) error {
+func HTTPS(url string, dest string) error {
 	colour.Info(3, "Downloading %s...\n", url)
-	// TODO: http.Get don't have timeout
-	// should we prefer resp, err := http.NewRequest(http.MethodGet, url, nil) ?
-	// https://www.gofaq.org/en/how-to-read-an-http-response-body-in-go/
-	resp, err := DefaultHTTPClient.Get(url)
+
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return fmt.Errorf("err network %v", err)
+	}
+
+	resp, err := DefaultHTTPClient.Do(req)
 	if resp != nil {
 		defer func() { _ = resp.Body.Close() }()
 	}

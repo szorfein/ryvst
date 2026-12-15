@@ -1,35 +1,44 @@
+// Package download
+// download with the tool git, e.g: git clone, git pull
 package download
 
 import (
+	"fmt"
 	"os/exec"
+	"strings"
 
 	"ryvst/pkg/colour"
 	"ryvst/pkg/unix"
 )
 
-func gitClone(repoUrl string, dest string) error {
-	colour.Info(3, "Cloning %s\n", repoUrl)
-	_, err := exec.Command("git", "clone", repoUrl, dest).Output()
+func gitClone(repoURL string, dest string) error {
+	colour.Info(3, "Cloning %s\n", repoURL)
+	_, err := exec.Command("git", "clone", repoURL, dest).Output()
 	if err != nil {
 		return err
 	}
 	return nil
 }
 
-func gitPull(repoUrl string, dest string) error {
-	colour.Info(3, "Updating %s\n", repoUrl)
+func gitPull(repoURL string, dest string) error {
+	colour.Info(3, "Updating %s\n", repoURL)
 	cmd := exec.Command("git", "pull")
 	cmd.Dir = dest
-	_, err := cmd.Output()
+	output, err := cmd.CombinedOutput()
 	if err != nil {
-		return err
+		// TODO, unfortunately, this work only on english system...
+		// go-git/v5 can check for sentinel errors
+		if strings.Contains(string(output), "current branch") {
+			return nil
+		}
+		return fmt.Errorf("git pull failed: %w\nOutput: %s", err, string(output))
 	}
 	return nil
 }
 
-func Git(repoUrl string, dest string) error {
+func Git(repoURL string, dest string) error {
 	if !unix.PathExist(dest) {
-		return gitClone(repoUrl, dest)
+		return gitClone(repoURL, dest)
 	}
-	return gitPull(repoUrl, dest)
+	return gitPull(repoURL, dest)
 }
