@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -72,24 +73,37 @@ func getGit(url string, dest string) {
 	}
 }
 
-func getHttps(url string, cache string, name string) {
+func getHTTPSGit(url string, cache string, name string) {
 	f := filepath.Join(cache, name)
-	err := download.Https(url, f)
+	err := download.StuffForGithub(url, cache, f)
+	if err != nil {
+		fmt.Println("StuffForGithub:", err)
+		os.Exit(1)
+	}
+}
+
+func getHTTPS(url string, cache string, name string) {
+	f := filepath.Join(cache, name)
+	err := download.HTTPS(url, f)
 	if err != nil {
 		fmt.Println(err)
 		os.Exit(1)
 	}
 }
 
-// TODO Limit thread here?
 func downloadAllFiles(d []Download) {
+	//githubArchiveRegx := regexp.MustCompile(`/(download|archive)/`)
+	githubArchiveRegx := regexp.MustCompile(`/(archive)/`)
 	var waitGroup sync.WaitGroup
 	for _, v := range d {
 		waitGroup.Go(func() {
 			if v.IsGit {
 				getGit(v.Url, v.ToDest)
+			} else if strings.Contains(v.Url, "://github.com/") &&
+				githubArchiveRegx.MatchString(v.Url) {
+				getHTTPSGit(v.Url, v.Cache, v.Name)
 			} else {
-				getHttps(v.Url, v.Cache, v.Name)
+				getHTTPS(v.Url, v.Cache, v.Name)
 			}
 		})
 	}
