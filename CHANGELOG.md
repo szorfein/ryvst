@@ -1,3 +1,10 @@
+## Beta 0.32.0, Dec. 2026
+
+- Gitpull return error by regrouping stderr and stdout
+- Use lib4u/fake-useragent on download/https
+- Remove the download timeout
+- Downloads on github.com search the version files before download
+
 ## BETA, 0.28.0
 
 - Nov.2026: ZIP archive can manage Symlink, remove old and recreate them
